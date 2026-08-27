@@ -5,6 +5,12 @@ import { fileURLToPath } from "node:url";
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const dataPath = resolve(root, "data/questions.json");
 const errors = [];
+const expectedChapters = [
+  "第一章 钢的热处理原理",
+  "第二章 钢的热处理工艺",
+  "第三章 工业用钢",
+  "第四章 有色金属及合金"
+];
 
 function asArray(value) {
   if (Array.isArray(value)) return value;
@@ -60,12 +66,35 @@ for (const [index, question] of questions.entries()) {
   if (!question.question && !question.questionMath && !question.questionBlocks) {
     errors.push(`${location}（${question.id || "无 ID"}）缺少题目内容`);
   }
+  if (!question.answer && !question.answerMath && !question.answerBlocks) {
+    errors.push(`${location}（${question.id || "无 ID"}）缺少答案`);
+  }
+  if (!question.analysis && !question.analysisMath && !question.analysisBlocks) {
+    errors.push(`${location}（${question.id || "无 ID"}）缺少解析`);
+  }
+  if (/\[\[(?:EQ|IMG):/i.test(JSON.stringify(question))) {
+    errors.push(`${location}（${question.id || "无 ID"}）仍含未转换的 Word 对象占位符`);
+  }
+  for (const [field, value] of Object.entries(question)) {
+    if (typeof value === "string" && [...value].some((character) => character.charCodeAt(0) < 32)) {
+      errors.push(`${location}（${question.id || "无 ID"}）的 ${field} 含控制字符`);
+    }
+  }
   if (ids.has(question.id)) errors.push(`${location} 存在重复 ID：${question.id}`);
   ids.add(question.id);
 
   const labels = asArray(question.options).map((option, optionIndex) => typeof option === "string" ? String.fromCharCode(65 + optionIndex) : String(option.label || ""));
   if (labels.some((label) => !label)) errors.push(`${question.id} 存在无标签选项`);
   if (new Set(labels).size !== labels.length) errors.push(`${question.id} 存在重复选项标签`);
+  if (question.type === "选择题") {
+    const answers = [...new Set(String(question.answer || "").toUpperCase().match(/[A-Z]/g) || [])];
+    if (!answers.length || answers.some((answer) => !labels.includes(answer))) {
+      errors.push(`${question.id} 的选择题答案与选项标签不匹配`);
+    }
+  }
+  if (question.type === "判断题" && !["对", "错"].includes(String(question.answer || "").trim())) {
+    errors.push(`${question.id} 的判断题答案必须是“对”或“错”`);
+  }
 
   for (const imagePath of collectImages(question)) {
     if (/^(?:https?:|data:)/i.test(imagePath)) continue;
@@ -85,4 +114,8 @@ if (errors.length) {
 
 const chapters = new Set(questions.map((question) => question.chapter));
 const types = new Set(questions.map((question) => question.type));
+if (chapters.size !== expectedChapters.length || expectedChapters.some((chapter) => !chapters.has(chapter))) {
+  console.error(`章节设置不符合要求：应为 ${expectedChapters.join("、")}`);
+  process.exit(1);
+}
 console.log(`题库检查通过：${questions.length} 题，${chapters.size} 章，${types.size} 种题型。`);

@@ -1,0 +1,183 @@
+[
+  {
+    "id": "mht-01-term-001",
+    "chapter": "第一章 金属与合金的晶体结构",
+    "type": "名词解释",
+    "question": "奥氏体",
+    "options": [],
+    "answer": "碳溶于 γ-Fe 中形成的间隙固溶体，具有面心立方晶体结构。",
+    "analysisMath": "奥氏体常用符号为 \\(A\\) 或 \\(\\gamma\\)，其溶碳能力高于铁素体。",
+    "source": "基础框架示例"
+  },
+  {
+    "id": "mht-01-choice-001",
+    "chapter": "第一章 金属与合金的晶体结构",
+    "type": "选择题",
+    "question": "室温下 α-Fe 的晶体结构是（ ）。",
+    "questionMath": "室温下 \\(\\alpha\\text{-Fe}\\) 的晶体结构是（ ）。",
+    "options": [
+      { "label": "A", "text": "面心立方" },
+      { "label": "B", "text": "体心立方" },
+      { "label": "C", "text": "密排六方" },
+      { "label": "D", "text": "简单立方" }
+    ],
+    "answer": "B",
+    "analysis": "铁素体以体心立方的 α-Fe 为基体。",
+    "source": "基础框架示例"
+  },
+  {
+    "id": "mht-02-judge-001",
+    "chapter": "第二章 金属的结晶",
+    "type": "判断题",
+    "question": "在恒定压力下，纯金属的平衡结晶过程在固定温度进行。",
+    "options": [],
+    "answer": "对",
+    "analysis": "纯金属在平衡条件下具有确定的熔点；实际结晶通常需要一定过冷度。",
+    "source": "基础框架示例"
+  },
+  {
+    "id": "mht-02-short-001",
+    "chapter": "第二章 金属的结晶",
+    "type": "简答题",
+    "question": "简述细化铸态金属晶粒的三种常用思路。",
+    "options": [],
+    "answer": "提高冷却速度、进行变质处理、在凝固过程中施加振动或搅拌等外场作用。",
+    "analysis": "这些方法的共同目标是提高形核率，或抑制单个晶粒过度长大。",
+    "source": "基础框架示例"
+  },
+  {
+    "id": "mht-03-calc-001",
+    "chapter": "第三章 二元合金相图",
+    "type": "计算题",
+    "question": "某亚共析钢的含碳量为 0.40%，在共析温度以上由铁素体和奥氏体组成。取铁素体含碳量 0.02%、奥氏体含碳量 0.77%，用杠杆定律计算奥氏体的质量分数。",
+    "questionMath": "某亚共析钢 \\(C_0=0.40\\%\\)，在共析温度以上由铁素体和奥氏体组成。取 \\(C_\\alpha=0.02\\%\\)、\\(C_\\gamma=0.77\\%\\)，用杠杆定律计算奥氏体的质量分数。",
+    "options": [],
+    "answer": "约 50.7%。",
+    "answerMath": "\\[W_\\gamma=\\frac{C_0-C_\\alpha}{C_\\gamma-C_\\alpha}=\\frac{0.40-0.02}{0.77-0.02}=50.7\\%\\]",
+    "analysis": "在两相区内，某相的质量分数等于该相对侧线段长度占整条连线长度的比例。",
+    "source": "基础框架示例"
+  },
+  {
+    "id": "mht-04-choice-001",
+    "chapter": "第四章 铁碳合金",
+    "type": "选择题",
+    "question": "奥氏体发生共析转变后得到的组织是（ ）。",
+    "options": [
+      { "label": "A", "text": "珠光体" },
+      { "label": "B", "text": "莱氏体" },
+      { "label": "C", "text": "马氏体" },
+      { "label": "D", "text": "回火索氏体" }
+    ],
+    "answer": "A",
+    "analysisMath": "共析转变可表示为 \\(\\gamma \\rightarrow \\alpha+\\mathrm{Fe_3C}\\)，其产物为珠光体。",
+    "source": "基础框架示例"
+  },
+  {
+    "id": "mht-04-fill-001",
+    "chapter": "第四章 铁碳合金",
+    "type": "填空题",
+    "question": "在常用近似值下，Fe-Fe₃C 相图的共析温度约为____，共析成分约为____。",
+    "questionMath": "在常用近似值下，\\(\\mathrm{Fe-Fe_3C}\\) 相图的共析温度约为____，共析成分约为____。",
+    "options": [],
+    "answer": "727 ℃；0.77% C。",
+    "analysis": "不同教材的标注可能存在小幅取值差异，使用时应以课程采用的相图为准。",
+    "source": "基础框架示例"
+  },
+  {
+    "id": "mht-05-judge-001",
+    "chapter": "第五章 塑性变形与再结晶",
+    "type": "判断题",
+    "question": "金属冷塑性变形程度增加时，位错密度通常随之增加。",
+    "options": [],
+    "answer": "对",
+    "analysis": "位错增殖及相互作用是加工硬化的重要微观原因。",
+    "source": "基础框架示例"
+  },
+  {
+    "id": "mht-06-term-001",
+    "chapter": "第六章 钢的热处理原理",
+    "type": "名词解释",
+    "question": "临界冷却速度",
+    "options": [],
+    "answer": "在给定奥氏体化条件和冷却条件下，获得全马氏体组织所需的最小冷却速度。",
+    "analysis": "其大小与钢的成分、奥氏体化状态及所采用的转变图有关。",
+    "source": "基础框架示例"
+  },
+  {
+    "id": "mht-06-choice-001",
+    "chapter": "第六章 钢的热处理原理",
+    "type": "选择题",
+    "question": "下列组织转变中，属于无扩散型转变的是（ ）。",
+    "options": [
+      { "label": "A", "text": "珠光体转变" },
+      { "label": "B", "text": "贝氏体转变" },
+      { "label": "C", "text": "马氏体转变" },
+      { "label": "D", "text": "奥氏体均匀化" }
+    ],
+    "answer": "C",
+    "analysis": "马氏体转变通过切变方式完成，不依赖碳的长程扩散。",
+    "source": "基础框架示例"
+  },
+  {
+    "id": "mht-06-formula-001",
+    "chapter": "第六章 钢的热处理原理",
+    "type": "选择题",
+    "question": "表示扩散系数随绝对温度变化的 Arrhenius 关系式是（ ）。",
+    "options": [
+      { "label": "A", "text": "D=D₀exp[-Q/(RT)]", "mathText": "\\(D=D_0\\exp[-Q/(RT)]\\)" },
+      { "label": "B", "text": "D=D₀Q/(RT)", "mathText": "\\(D=D_0Q/(RT)\\)" },
+      { "label": "C", "text": "D=RT/(D₀Q)", "mathText": "\\(D=RT/(D_0Q)\\)" },
+      { "label": "D", "text": "D=D₀exp[Q/(RT)]", "mathText": "\\(D=D_0\\exp[Q/(RT)]\\)" }
+    ],
+    "answer": "A",
+    "answerMath": "\\(D=D_0\\exp[-Q/(RT)]\\)",
+    "analysisMath": "其中 \\(D_0\\) 为频率因子，\\(Q\\) 为扩散激活能，\\(R\\) 为气体常数，\\(T\\) 为绝对温度。",
+    "source": "基础框架示例"
+  },
+  {
+    "id": "mht-07-image-001",
+    "chapter": "第七章 钢的热处理工艺",
+    "type": "简答题",
+    "question": "观察图中的热处理工艺曲线，写出编号 1、2、3 所对应的基本阶段。",
+    "images": [
+      { "src": "assets/images/heat-treatment-cycle.svg", "alt": "加热、保温和冷却三个阶段的热处理工艺曲线示意图" }
+    ],
+    "options": [],
+    "answer": "1 为加热，2 为保温，3 为冷却。",
+    "analysis": "实际工艺还需明确加热温度、保温时间和冷却介质等参数。",
+    "source": "基础框架示例"
+  },
+  {
+    "id": "mht-07-choice-001",
+    "chapter": "第七章 钢的热处理工艺",
+    "type": "选择题",
+    "question": "淬火后进行高温回火的复合热处理通常称为（ ）。",
+    "options": [
+      { "label": "A", "text": "正火" },
+      { "label": "B", "text": "调质处理" },
+      { "label": "C", "text": "去应力退火" },
+      { "label": "D", "text": "渗碳" }
+    ],
+    "answer": "B",
+    "analysis": "调质处理通常用于获得强度与韧性的良好配合。",
+    "source": "基础框架示例"
+  },
+  {
+    "id": "mht-07-multi-001",
+    "chapter": "第七章 钢的热处理工艺",
+    "type": "选择题",
+    "question": "（多选）下列属于整体热处理工艺的有（ ）。",
+    "multiple": true,
+    "options": [
+      { "label": "A", "text": "退火" },
+      { "label": "B", "text": "正火" },
+      { "label": "C", "text": "淬火" },
+      { "label": "D", "text": "回火" },
+      { "label": "E", "text": "渗碳" }
+    ],
+    "answer": "ABCD",
+    "analysis": "渗碳属于化学热处理；退火、正火、淬火和回火通常归入整体热处理。",
+    "source": "基础框架示例"
+  }
+]
+

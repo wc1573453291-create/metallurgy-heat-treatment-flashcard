@@ -2,218 +2,179 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#8b3528">
-  <meta name="description" content="金属学与热处理章节练习、题型练习与错题复习工具">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#2f6f5e">
+  <meta name="description" content="金属学与热处理章节练习、题型练习与薄弱题复习工具">
   <title>金属学与热处理刷题卡片</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%238b3528'/%3E%3Cpath d='M18 18h28v8H36v20h-8V26H18z' fill='%23fff6e8'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
   <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>
-  <div class="ambient ambient-one" aria-hidden="true"></div>
-  <div class="ambient ambient-two" aria-hidden="true"></div>
-
-  <div class="site-shell">
-    <header class="site-header">
-      <button class="brand" type="button" data-action="home" aria-label="返回首页">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 48 48" role="img">
-            <path d="M14 12h20M24 12v24M16 36h16"/>
-            <circle cx="24" cy="24" r="17"/>
-          </svg>
-        </span>
-        <span>
-          <b>金属学与热处理</b>
-          <small>刷题卡片 · 热处理专题</small>
-        </span>
-      </button>
-      <span class="status-chip" id="bankStatus">正在载入题库</span>
+  <div class="container">
+    <header class="header">
+      <div class="header-row">
+        <div>
+          <h1>金属学与热处理刷题卡片</h1>
+          <p class="subtitle">刷题，像呼吸一样简单！</p>
+        </div>
+        <span class="badge" id="bankStatus">正在载入题库</span>
+      </div>
     </header>
 
     <main>
       <section class="screen active" id="homeScreen" aria-labelledby="homeTitle">
-        <div class="hero panel">
-          <div class="hero-copy">
-            <span class="eyebrow">METALLURGY · HEAT TREATMENT</span>
-            <h1 id="homeTitle">把组织转变，练成条件反射</h1>
-            <p>四章精选题库，覆盖热处理原理、工艺、工业用钢与有色合金；薄弱题与不学题库只保存在当前浏览器。</p>
-          </div>
-          <div class="hero-visual" aria-hidden="true">
-            <div class="heat-ring"><span>γ</span><span>α</span><span>Fe₃C</span></div>
-          </div>
-        </div>
-
-        <div class="metrics" id="metrics" aria-label="题库统计"></div>
-
-        <div class="panel practice-launcher">
-          <div class="section-heading">
-            <div>
-              <span class="eyebrow">开始练习</span>
-              <h2>选择你的复习路径</h2>
-            </div>
-            <div class="tabs" role="tablist" aria-label="练习方式">
-              <button class="tab active" id="chapterTab" type="button" role="tab" aria-selected="true" data-tab="chapter">章节</button>
-              <button class="tab" id="typeTab" type="button" role="tab" aria-selected="false" data-tab="type">题型</button>
-            </div>
+        <div class="card">
+          <h2 class="sr-only" id="homeTitle">开始练习</h2>
+          <div class="practice-tabs" role="tablist" aria-label="练习方式">
+            <button class="practice-tab active" id="chapterTab" type="button" role="tab" aria-selected="true" data-tab="chapter">章节练习</button>
+            <button class="practice-tab" id="typeTab" type="button" role="tab" aria-selected="false" data-tab="type">题型练习</button>
           </div>
 
-          <div class="tab-panel active" id="chapterPanel" role="tabpanel" aria-labelledby="chapterTab">
+          <div class="practice-panel active" id="chapterPanel" role="tabpanel" aria-labelledby="chapterTab">
+            <div class="label">选择章节</div>
             <div class="choice-grid" id="chapterGrid"></div>
           </div>
-          <div class="tab-panel" id="typePanel" role="tabpanel" aria-labelledby="typeTab">
-            <div class="choice-grid" id="typeGrid"></div>
-          </div>
-        </div>
 
-        <div class="panel quick-review">
-          <div class="section-heading compact">
-            <div>
-              <span class="eyebrow">综合复习</span>
-              <h2>快速进入</h2>
-            </div>
+          <div class="practice-panel" id="typePanel" role="tabpanel" aria-labelledby="typeTab">
+            <div class="label">选择题型</div>
+            <div class="choice-grid type-grid" id="typeGrid"></div>
           </div>
+
+          <div class="label section-label">综合复习</div>
           <div class="action-grid">
-            <button class="action-card featured" type="button" data-action="random-all"><span class="action-icon">↻</span><span><b>全题库随机</b><small>打乱所有可学习题目</small></span></button>
-            <button class="action-card" type="button" data-action="weak"><span class="action-icon">△</span><span><b>薄弱题</b><small>集中回炉不熟知识点</small></span></button>
-            <button class="action-card" type="button" data-action="all-list"><span class="action-icon">≡</span><span><b>全部题目</b><small>按章节和题型筛选</small></span></button>
-            <button class="action-card" type="button" data-action="search"><span class="action-icon">⌕</span><span><b>搜索</b><small>查找题干、答案与解析</small></span></button>
-            <button class="action-card" type="button" data-action="excluded"><span class="action-icon">—</span><span><b>不学题库</b><small>查看暂时跳过的题目</small></span></button>
+            <button class="button soft" type="button" data-action="random-all">全题库随机</button>
+            <button class="button warn" type="button" data-action="weak">只刷薄弱题</button>
+            <button class="button" type="button" data-action="all-list">查看全部题目</button>
+            <button class="button" type="button" data-action="search">搜索题目</button>
+            <button class="button" type="button" data-action="excluded">不学题库</button>
           </div>
+
+          <div class="metrics" id="metrics" aria-label="题库统计"></div>
+          <div class="notice">说明：第 7、8 章已合并为“钢的热处理原理”；综合练习仅保留热处理相关题目。</div>
         </div>
       </section>
 
       <section class="screen" id="chapterScreen" aria-labelledby="chapterTitle">
-        <div class="panel inner-panel">
-          <button class="back-button" type="button" data-action="home">← 返回首页</button>
-          <span class="eyebrow">章节练习</span>
-          <h1 class="screen-title" id="chapterTitle"></h1>
-          <p class="screen-lead">先选择题型，也可以直接打乱本章全部题目。</p>
-          <div class="choice-grid" id="chapterTypeGrid"></div>
-          <div class="button-row">
-            <button class="button primary" type="button" data-action="chapter-random">本章随机</button>
-            <button class="button secondary" type="button" data-action="chapter-weak">本章薄弱题</button>
-            <button class="button ghost" type="button" data-action="chapter-list">查看本章全部</button>
+        <div class="card inner-card">
+          <button class="button small" type="button" data-action="home">← 返回首页</button>
+          <h2 id="chapterTitle"></h2>
+          <div class="label">选择题型</div>
+          <div class="choice-grid type-grid" id="chapterTypeGrid"></div>
+          <div class="label section-label">本章复习</div>
+          <div class="action-grid">
+            <button class="button soft" type="button" data-action="chapter-random">本章随机</button>
+            <button class="button warn" type="button" data-action="chapter-weak">只刷本章薄弱题</button>
           </div>
+          <button class="button full" type="button" data-action="chapter-list">查看本章全部题目</button>
         </div>
       </section>
 
       <section class="screen" id="typeScreen" aria-labelledby="typeTitle">
-        <div class="panel inner-panel">
-          <button class="back-button" type="button" data-action="type-back">← 返回</button>
-          <span class="eyebrow">题型练习</span>
-          <h1 class="screen-title" id="typeTitle"></h1>
+        <div class="card inner-card">
+          <button class="button small" type="button" data-action="type-back">← 返回</button>
+          <h2 id="typeTitle"></h2>
           <label class="field" id="typeChapterField">
-            <span>选择章节</span>
+            <span class="label">选择章节</span>
             <select id="typeChapterSelect"></select>
           </label>
-          <div class="button-row">
+          <div class="action-grid section-actions">
             <button class="button primary" type="button" data-action="type-sequence">正序练习</button>
             <button class="button primary" type="button" data-action="type-random">随机练习</button>
-            <button class="button secondary" type="button" data-action="type-weak">只刷薄弱题</button>
-            <button class="button ghost" type="button" data-action="type-list">查看全部</button>
+            <button class="button warn" type="button" data-action="type-weak">只刷本题型薄弱题</button>
+            <button class="button" type="button" data-action="type-list">查看本题型全部</button>
           </div>
         </div>
       </section>
 
       <section class="screen" id="practiceScreen" aria-labelledby="questionText">
-        <div class="practice-toolbar">
-          <button class="back-button" type="button" data-action="practice-back">← 退出本轮</button>
-          <div class="progress-wrap" aria-label="练习进度">
-            <div class="progress-track"><span id="progressBar"></span></div>
-            <span id="progressText">0 / 0</span>
+        <div class="card question-card">
+          <div class="practice-toolbar">
+            <button class="button small" type="button" data-action="practice-back">← 返回</button>
+            <div class="progress-wrap" aria-label="练习进度">
+              <div class="progress-track"><span id="progressBar"></span></div>
+              <span class="meta" id="progressText">0 / 0</span>
+            </div>
           </div>
-        </div>
-
-        <article class="panel question-card">
           <div class="pill-row">
-            <span class="pill type-pill" id="questionType"></span>
-            <span class="pill chapter-pill" id="questionChapter"></span>
+            <span class="type-pill" id="questionType"></span>
+            <span class="chapter-pill" id="questionChapter"></span>
           </div>
           <div class="question-content" id="questionText"></div>
           <div id="optionsBox"></div>
-          <button class="answer-toggle" type="button" data-action="toggle-answer" aria-expanded="false">查看答案与解析 <span>↓</span></button>
+          <button class="button full primary answer-toggle" type="button" data-action="toggle-answer" aria-expanded="false">查看答案 / 解析</button>
           <div class="answer-panel" id="answerPanel"></div>
-          <div class="question-navigation">
-            <button class="button ghost" type="button" data-action="previous">上一题</button>
-            <button class="button ghost" type="button" data-action="next">下一题</button>
+          <div class="action-grid section-actions">
+            <button class="button" type="button" data-action="previous">上一题</button>
+            <button class="button" type="button" data-action="next">下一题</button>
+            <button class="button soft" type="button" data-action="mark-known">会了</button>
+            <button class="button warn" type="button" data-action="mark-weak">不太会</button>
           </div>
-          <div class="mastery-actions">
-            <button class="button mastered" type="button" data-action="mark-known">我会了</button>
-            <button class="button uncertain" type="button" data-action="mark-weak">不太会</button>
-          </div>
-          <button class="exclude-link" type="button" data-action="exclude-current">移入不学题库</button>
-          <p class="question-meta" id="questionMeta"></p>
-        </article>
+          <button class="button full danger" type="button" data-action="exclude-current">移入不学题库</button>
+          <p class="meta" id="questionMeta"></p>
+        </div>
       </section>
 
       <section class="screen" id="listScreen" aria-labelledby="listTitle">
-        <div class="panel inner-panel">
-          <button class="back-button" type="button" data-action="list-back">← 返回</button>
-          <span class="eyebrow">题库浏览</span>
-          <h1 class="screen-title" id="listTitle">全部题目</h1>
+        <div class="card inner-card">
+          <button class="button small" type="button" data-action="list-back">← 返回</button>
+          <h2 id="listTitle">查看全部题目</h2>
           <div class="filter-grid">
-            <label class="field"><span>题型</span><select id="listTypeSelect"></select></label>
-            <label class="field"><span>章节</span><select id="listChapterSelect"></select></label>
+            <label class="field"><span class="label">筛选题型</span><select id="listTypeSelect"></select></label>
+            <label class="field"><span class="label">筛选章节</span><select id="listChapterSelect"></select></label>
           </div>
           <div id="listBox"></div>
         </div>
       </section>
 
       <section class="screen" id="searchScreen" aria-labelledby="searchTitle">
-        <div class="panel inner-panel">
-          <button class="back-button" type="button" data-action="home">← 返回首页</button>
-          <span class="eyebrow">全局检索</span>
-          <h1 class="screen-title" id="searchTitle">搜索题目</h1>
+        <div class="card inner-card">
+          <button class="button small" type="button" data-action="home">← 返回首页</button>
+          <h2 id="searchTitle">搜索题目</h2>
           <label class="search-field">
-            <span aria-hidden="true">⌕</span>
-            <input id="searchInput" type="search" autocomplete="off" placeholder="输入关键词，如 奥氏体、淬火、时效硬化">
+            <span class="sr-only">搜索关键词</span>
+            <input id="searchInput" type="search" autocomplete="off" placeholder="输入关键词，如 奥氏体 / 淬火 / 时效硬化">
           </label>
           <div id="searchBox"></div>
         </div>
       </section>
 
       <section class="screen" id="excludedScreen" aria-labelledby="excludedTitle">
-        <div class="panel inner-panel">
-          <button class="back-button" type="button" data-action="home">← 返回首页</button>
-          <span class="eyebrow">暂缓学习</span>
-          <h1 class="screen-title" id="excludedTitle">不学题库</h1>
-          <p class="screen-lead">这些题目不会出现在正常练习中，恢复后即可重新加入题库。</p>
-          <button class="button danger" type="button" data-action="clear-excluded">全部恢复</button>
+        <div class="card inner-card">
+          <button class="button small" type="button" data-action="home">← 返回首页</button>
+          <h2 id="excludedTitle">不学题库</h2>
+          <button class="button full danger" type="button" data-action="clear-excluded">清空不学题库</button>
           <div id="excludedBox"></div>
         </div>
       </section>
 
       <section class="screen" id="errorScreen" aria-labelledby="errorTitle">
-        <div class="panel empty-state">
-          <span class="empty-symbol">!</span>
-          <h1 id="errorTitle">题库载入失败</h1>
-          <p id="errorMessage">请通过本地服务器打开网站后重试。</p>
+        <div class="card inner-card">
+          <h2 id="errorTitle">题库加载失败</h2>
+          <p class="notice error-notice" id="errorMessage"></p>
+          <p class="meta">请通过本地服务器打开网站，并检查题库文件是否存在。</p>
         </div>
       </section>
     </main>
 
-    <footer>
-      <span>金属学与热处理刷题卡片</span>
-      <span>·</span>
+    <footer class="footer-info">
+      <b>金属学与热处理刷题卡片</b>
       <span>独立题库 · 本地记录</span>
     </footer>
   </div>
 
-  <dialog id="excludeDialog" class="dialog">
+  <dialog class="dialog" id="excludeDialog">
     <form method="dialog">
-      <span class="dialog-icon">—</span>
-      <h2>移入不学题库？</h2>
-      <p>这道题会从正常练习中移除，你可以随时在“不学题库”中恢复。</p>
-      <div class="button-row">
+      <h2>移入不学题库</h2>
+      <p>确定把这道题移入“不学题库”吗？以后正常刷题将不再出现，可随时恢复。</p>
+      <div class="dialog-actions">
         <button class="button danger" value="confirm">确定移入</button>
-        <button class="button ghost" value="cancel">取消</button>
+        <button class="button" value="cancel">取消</button>
       </div>
     </form>
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
   <script src="vendor/katex/katex.min.js"></script>
   <script src="assets/app.js" defer></script>
 </body>

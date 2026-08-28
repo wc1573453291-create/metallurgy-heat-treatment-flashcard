@@ -13,13 +13,9 @@
 <body>
   <div class="container">
     <header class="header">
-      <div class="header-row">
-        <div>
-          <h1>金属学与热处理刷题卡片</h1>
-          <p class="subtitle">刷题，像呼吸一样简单！</p>
-        </div>
-        <span class="badge" id="bankStatus">正在载入题库</span>
-      </div>
+      <h1>金属学与热处理刷题卡片</h1>
+      <p class="subtitle">刷题，像呼吸一样简单！</p>
+      <span class="sr-only" id="bankStatus" aria-live="polite">正在载入题库</span>
     </header>
 
     <main>
@@ -51,7 +47,7 @@
           </div>
 
           <div class="metrics" id="metrics" aria-label="题库统计"></div>
-          <div class="notice">说明：第 7、8 章已合并为“钢的热处理原理”；综合练习仅保留热处理相关题目。</div>
+          <div class="notice">说明：第 7、8 章已合并为“钢的热处理原理”；主观题统一归入“综合题”；综合练习仅保留热处理相关题目。</div>
         </div>
       </section>
 
@@ -157,11 +153,12 @@
       </section>
     </main>
 
-    <footer class="footer-info">
-      <b>金属学与热处理刷题卡片</b>
-      <span>独立题库 · 本地记录</span>
-    </footer>
   </div>
+
+  <footer class="footer-info">
+    <b>金属学与热处理刷题卡片</b>
+    <span>独立题库 · 本地记录 · 课程复习用途</span>
+  </footer>
 
   <dialog class="dialog" id="excludeDialog">
     <form method="dialog">

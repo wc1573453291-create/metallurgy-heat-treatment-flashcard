@@ -11,6 +11,7 @@ const expectedChapters = [
   "第三章 工业用钢",
   "第四章 有色金属及合金"
 ];
+const expectedTypes = ["名词解释", "选择题", "填空题", "判断题", "综合题"];
 
 function asArray(value) {
   if (Array.isArray(value)) return value;
@@ -56,6 +57,7 @@ if (!Array.isArray(questions)) {
 }
 
 const ids = new Set();
+const normalizedQuestions = new Map();
 for (const [index, question] of questions.entries()) {
   const location = `第 ${index + 1} 条`;
   for (const field of ["id", "chapter", "type"]) {
@@ -82,6 +84,18 @@ for (const [index, question] of questions.entries()) {
   }
   if (ids.has(question.id)) errors.push(`${location} 存在重复 ID：${question.id}`);
   ids.add(question.id);
+
+  const normalizedQuestion = String(question.questionMath || question.question || "")
+    .replace(/\\[()[\]]/g, "")
+    .replace(/[\s，。、“”‘’；：？！,.!?;:'\"（）()【】[\]]/g, "")
+    .toLowerCase();
+  if (normalizedQuestion) {
+    if (normalizedQuestions.has(normalizedQuestion)) {
+      errors.push(question.id + " 与 " + normalizedQuestions.get(normalizedQuestion) + " 的题干重复");
+    } else {
+      normalizedQuestions.set(normalizedQuestion, question.id);
+    }
+  }
 
   const labels = asArray(question.options).map((option, optionIndex) => typeof option === "string" ? String.fromCharCode(65 + optionIndex) : String(option.label || ""));
   if (labels.some((label) => !label)) errors.push(`${question.id} 存在无标签选项`);
@@ -116,6 +130,10 @@ const chapters = new Set(questions.map((question) => question.chapter));
 const types = new Set(questions.map((question) => question.type));
 if (chapters.size !== expectedChapters.length || expectedChapters.some((chapter) => !chapters.has(chapter))) {
   console.error(`章节设置不符合要求：应为 ${expectedChapters.join("、")}`);
+  process.exit(1);
+}
+if (types.size !== expectedTypes.length || expectedTypes.some((type) => !types.has(type))) {
+  console.error(`题型设置不符合要求：应为 ${expectedTypes.join("、")}`);
   process.exit(1);
 }
 console.log(`题库检查通过：${questions.length} 题，${chapters.size} 章，${types.size} 种题型。`);

@@ -20,6 +20,33 @@ const source = {
   comp: "上传习题 · 综合练习筛选"
 };
 
+const publicSource = {
+  stu: {
+    source: "公开课程补充 · 汕头大学热处理工艺课件",
+    sourceUrl: "https://my.stu.edu.cn/v3/services/openapi/v1/file/show/B56C955092A711EEB5F5AF98BF1A57A2/Ch08%20%E9%92%A2%E7%9A%84%E6%99%AE%E9%80%9A%E7%83%AD%E5%A4%84%E7%90%86.pdf"
+  },
+  xsyu: {
+    source: "公开课程补充 · 西安石油大学金属热处理实验",
+    sourceUrl: "https://clxysyjxzx.xsyu.edu.cn/info/1078/1193.htm"
+  },
+  ysu: {
+    source: "公开课程补充 · 燕山大学钢的热处理实验",
+    sourceUrl: "https://clsfzx.ysu.edu.cn/wlzy1/syzds/jsclgczy/jsxyrclII/tgrclhdzzgc/syyl.htm"
+  },
+  xmu: {
+    source: "公开课程补充 · 厦门大学材料实验资源",
+    sourceUrl: "https://cmlab.xmu.edu.cn/info/1028/3501.htm"
+  },
+  mitQuiz: {
+    source: "公开课程补充 · MIT OCW Physical Metallurgy Quiz III",
+    sourceUrl: "https://ocw.mit.edu/courses/3-40j-physical-metallurgy-fall-2009/9eff6837871df7978b6979116b937576_MIT3_40JF09_quiz3_08.pdf"
+  },
+  mitExam: {
+    source: "公开课程补充 · MIT OCW Physical Metallurgy Exam 2",
+    sourceUrl: "https://ocw.mit.edu/courses/3-40j-physical-metallurgy-fall-2009/394a5b607f5b6fc1143a012929470890_MIT3_40JF09_exam2.pdf"
+  }
+};
+
 const counters = new Map();
 const prefix = {
   [chapters.principle]: "mht-01",
@@ -35,6 +62,7 @@ const typeCode = {
   "简答题": "short",
   "画图题": "draw",
   "分析题": "analysis",
+  "计算题": "calculation",
   "综合题": "comprehensive"
 };
 
@@ -61,8 +89,8 @@ function choice(chapter, question, options, answer, analysis, origin, extra = {}
   });
 }
 
-function judge(chapter, question, answer, analysis, origin) {
-  add(chapter, "判断题", question, answer, analysis, { source: origin });
+function judge(chapter, question, answer, analysis, origin, extra = {}) {
+  add(chapter, "判断题", question, answer, analysis, { source: origin, ...extra });
 }
 
 // 第一章：合并原书第7章“钢在加热和冷却时的转变”和第8章“回火转变及合金时效”。
@@ -281,6 +309,319 @@ add(chapters.nonferrous, "综合题", "Al-Cu 合金固溶淬火后分别进行�
 add(chapters.nonferrous, "综合题", "某铝合金固溶淬火后硬度不高，放置数日后硬度上升。判断现象并解释。", "这是自然时效。淬火先保留过饱和固溶体，室温放置时溶质原子逐渐偏聚并形成早期析出结构，阻碍位错运动。", "若后续加工需要较软状态，应控制淬火后的等待时间或采用规定的稳定化流程。", { source: source.comp });
 add(chapters.nonferrous, "综合题", "一批冷拉紫铜管强度高但延伸率不足，如何处理并避免新问题？", "采用受控再结晶退火恢复塑性，并通过试验确定温度和保温时间；防止温度过高或时间过长导致晶粒粗化和表面氧化。", "还应考虑保护气氛、装炉均匀性和管壁温差，处理后用硬度、晶粒度和延伸率验证。", { source: source.comp });
 add(chapters.nonferrous, "综合题", "某时效强化铝合金人工时效后强度低于工艺要求，列出需要核查的主要原因。", "核查固溶温度和保温是否足够、淬火转移是否及时及冷却是否充分、时效温度与时间是否欠时效或过时效、原材料成分和前期冷加工状态是否合格。", "应结合硬度—时间曲线和显微组织判断，不能把所有低强度都归因于时效时间不足。", { source: source.comp });
+
+// 高校公开课程与实验资源补充题。题干、选项和解析均重新组织，不照录试卷原文。
+choice(
+  chapters.principle,
+  "共析钢完全奥氏体化后，先在珠光体转变区等温至约 30% 奥氏体转变，再迅速移入下贝氏体区并保温至转变结束，最终组织近似为（ ）。",
+  ["30% 珠光体＋70% 下贝氏体", "30% 马氏体＋70% 珠光体", "全部下贝氏体", "珠光体＋铁素体"],
+  "A",
+  "第一段等温已形成的珠光体不会在第二段重新奥氏体化；剩余约 70% 奥氏体在下贝氏体区完成转变。",
+  publicSource.mitExam.source,
+  { sourceUrl: publicSource.mitExam.sourceUrl }
+);
+choice(
+  chapters.principle,
+  "过冷奥氏体在下贝氏体温度区等温至转变完全后再冷至室温，理想情况下主要得到（ ）。",
+  ["下贝氏体", "新生马氏体", "粗片状珠光体", "铁素体＋珠光体"],
+  "A",
+  "等温阶段已把奥氏体转变完毕，随后冷却时没有足量未转变奥氏体再形成马氏体。",
+  publicSource.mitExam.source,
+  { sourceUrl: publicSource.mitExam.sourceUrl }
+);
+choice(
+  chapters.principle,
+  "亚共析钢在 Ac1 与 Ac3 之间加热保温后立即淬火，其室温组织通常是（ ）。",
+  ["铁素体＋马氏体，并可能含少量残余奥氏体", "全部珠光体", "全部马氏体且不含其他组织", "渗碳体＋奥氏体"],
+  "A",
+  "两相区加热时先共析铁素体未全部转变，淬火主要使已形成的奥氏体转变为马氏体。",
+  publicSource.ysu.source,
+  { sourceUrl: publicSource.ysu.sourceUrl, questionMath: "亚共析钢在 \\(A_{c1}\\) 与 \\(A_{c3}\\) 之间加热保温后立即淬火，其室温组织通常是（ ）。" }
+);
+judge(
+  chapters.principle,
+  "对多数普通钢而言，奥氏体冷到 Ms 以下后，在同一温度继续长时间等温即可使马氏体量持续增加直至 100%。",
+  "错",
+  "典型马氏体转变主要取决于降到 Ms 以下的温度，而不是靠该温度下长时间保温推进；室温还可能保留残余奥氏体。",
+  publicSource.mitQuiz.source,
+  { sourceUrl: publicSource.mitQuiz.sourceUrl, questionMath: "对多数普通钢而言，奥氏体冷到 \\(M_s\\) 以下后，在同一温度继续长时间等温即可使马氏体量持续增加直至 100%。" }
+);
+judge(
+  chapters.principle,
+  "只凭一张 TTT 曲线，就能不作修正地精确判定任意连续冷却条件下各组织的转变量。",
+  "错",
+  "TTT 曲线描述等温转变；连续冷却应优先使用相应奥氏体化条件下的 CCT 曲线，或采用经过验证的换算方法。",
+  publicSource.stu.source,
+  { sourceUrl: publicSource.stu.sourceUrl }
+);
+add(
+  chapters.principle,
+  "综合题",
+  "一块共析钢完全奥氏体化后，在珠光体区等温到约一半奥氏体转变，随后立即淬至室温。写出最终组织，并说明比例为什么不能简单写成“各 50%”。",
+  "最终主要为先形成的珠光体、由剩余奥氏体形成的马氏体，以及少量残余奥氏体。",
+  "“转变一半”只说明约一半原奥氏体已成为珠光体；其余部分淬火时并非全部成为马氏体，Ms、Mf 与室温的关系会决定残余奥氏体量。因此可近似描述为约 50% 珠光体加马氏体和残余奥氏体，而不宜武断写成 50% 珠光体＋50% 马氏体。",
+  { ...publicSource.mitExam, questionMath: "一块共析钢完全奥氏体化后，在珠光体区等温到约一半奥氏体转变，随后立即淬至室温。写出最终组织，并说明比例为什么不能简单写成“各 50%”。" }
+);
+add(
+  chapters.principle,
+  "综合题",
+  "显微组织中出现一组针片状特征。为了区分机械孪晶、马氏体和贝氏体，可从哪些证据入手？",
+  "应联合观察取向与界面关系、相组成和碳化物分布，并辅以硬度、磁性或衍射分析；不能只凭“针状”外观下结论。",
+  "孪晶是同一相内有确定取向关系的镜像区域；马氏体是无扩散切变形成的过饱和相，常具有高硬度；贝氏体是铁素体与碳化物组成的复相组织。腐蚀形貌相似时，XRD/EBSD、显微硬度和高倍组织能形成相互印证。",
+  { ...publicSource.mitQuiz }
+);
+add(
+  chapters.principle,
+  "综合题",
+  "比较低碳钢与高碳钢淬火后马氏体的典型形貌、硬度和残余奥氏体倾向。",
+  "低碳钢多形成板条马氏体，硬度相对较低、韧性较好；高碳钢中片状马氏体比例增加，硬度更高且残余奥氏体倾向更大。",
+  "提高奥氏体含碳量会增强马氏体的过饱和固溶强化，同时降低 Ms、Mf 温度，所以室温下更可能保留奥氏体。实际形貌还受奥氏体晶粒、合金元素和冷却条件影响。",
+  { ...publicSource.ysu, analysisMath: "提高奥氏体含碳量会增强马氏体的过饱和固溶强化，同时降低 \\(M_s\\)、\\(M_f\\) 温度，所以室温下更可能保留奥氏体。实际形貌还受奥氏体晶粒、合金元素和冷却条件影响。" }
+);
+
+choice(
+  chapters.process,
+  "45 钢普通淬火的加热温度通常选择在（ ）。",
+  ["Ac3 以上约 30～50 ℃", "Ac1 以下约 30～50 ℃", "远高于 Ac3 约 200 ℃", "室温"],
+  "A",
+  "45 钢为亚共析钢，通常在完全奥氏体化基础上留出适当温差；温度过低会保留较多铁素体，过高易使奥氏体晶粒粗化。",
+  publicSource.xsyu.source,
+  { sourceUrl: publicSource.xsyu.sourceUrl, questionMath: "45 钢普通淬火的加热温度通常选择在（ ）。" }
+);
+choice(
+  chapters.process,
+  "过共析碳钢采用不完全淬火时，加热温度通常选在（ ）。",
+  ["Ac1 以上约 30～50 ℃", "Acm 以上约 200 ℃", "Ac1 以下", "Ms 以下"],
+  "A",
+  "保留适量细小未溶碳化物有利于耐磨并限制晶粒长大；加热到 Acm 以上会使碳化物大量溶解、奥氏体含碳量过高，增加脆性和残余奥氏体。",
+  publicSource.ysu.source,
+  { sourceUrl: publicSource.ysu.sourceUrl, questionMath: "过共析碳钢采用不完全淬火时，加热温度通常选在（ ）。" }
+);
+choice(
+  chapters.process,
+  "形状复杂且淬透性较好的合金钢零件，为减小开裂风险，常优先选用（ ）。",
+  ["油冷", "强烈盐水冷却", "始终静止空气冷却且不核算淬透性", "炉内极慢冷却"],
+  "A",
+  "油在低温区冷却较缓，可降低组织应力和热应力；前提是该钢淬透性足以在油冷条件下达到要求。",
+  publicSource.stu.source,
+  { sourceUrl: publicSource.stu.sourceUrl }
+);
+choice(
+  chapters.process,
+  "马氏体分级淬火的分级温度一般控制在（ ）。",
+  ["Ms 附近或略高于 Ms 的盐浴中", "Acm 以上长期保温", "室温水中无限期保温", "高温回火区并保温到珠光体转变完全"],
+  "A",
+  "分级阶段用于减小工件内外温差，保温时间应以温度均匀且不发生显著非马氏体转变为限，随后再冷却通过马氏体转变区。",
+  publicSource.stu.source,
+  { sourceUrl: publicSource.stu.sourceUrl, questionMath: "马氏体分级淬火的分级温度一般控制在（ ）。" }
+);
+judge(
+  chapters.process,
+  "钢件淬火加热时间只由工件最大直径决定，与钢种、装炉方式、加热介质和有效厚度无关。",
+  "错",
+  "有效尺寸只是重要变量之一；材料、炉温、加热介质、装炉量、形状和要求的温度均匀性都会改变加热与保温时间。",
+  publicSource.stu.source,
+  { sourceUrl: publicSource.stu.sourceUrl }
+);
+judge(
+  chapters.process,
+  "发生过烧的钢件只需重新正火细化晶粒，通常即可完全恢复。",
+  "错",
+  "过热造成的粗晶在未出现晶界熔化时可能经适当处理改善；过烧已发生晶界氧化或局部熔化，通常不可挽救，应报废。",
+  publicSource.ysu.source,
+  { sourceUrl: publicSource.ysu.sourceUrl }
+);
+add(
+  chapters.process,
+  "综合题",
+  "某圆钢在给定加热条件下采用经验式 t=αD 估算加热保温总时间。已知有效直径 D=30 mm，系数 α=1.2 min/mm，求 t，并说明该结果能否脱离工艺条件直接套用到其他炉型。",
+  "t=1.2×30=36 min。",
+  "经验系数已包含特定钢种、加热介质和装炉条件的影响。36 min 只是当前条件下的估算值；更换盐浴、空气炉、装炉量或零件形状后应重新选取系数并通过测温或工艺验证确认。",
+  { ...publicSource.stu, questionMath: "某圆钢在给定加热条件下采用经验式 \\(t=\\alpha D\\) 估算加热保温总时间。已知有效直径 \\(D=30\\,\\mathrm{mm}\\)，系数 \\(\\alpha=1.2\\,\\mathrm{min/mm}\\)，求 \\(t\\)，并说明该结果能否脱离工艺条件直接套用到其他炉型。", answerMath: "\\[t=\\alpha D=1.2\\times 30=36\\,\\mathrm{min}\\]" }
+);
+add(
+  chapters.process,
+  "综合题",
+  "45 钢试样淬火后分别在 180 ℃、400 ℃和 600 ℃回火。比较三者的硬度和典型组织，并说明工程用途趋势。",
+  "硬度通常随回火温度升高而降低：180 ℃为回火马氏体，保持高硬度和耐磨性；400 ℃附近主要为回火屈氏体，弹性和强韧性较好；600 ℃附近主要为回火索氏体，综合力学性能较好。",
+  "具体硬度受淬火状态、保温时间和冷却影响，不应把三个温度对应的组织名称理解为绝对突变边界。低温回火适合重硬度需求，中温回火适合弹性元件，高温回火与淬火组合即调质。",
+  { ...publicSource.xsyu }
+);
+add(
+  chapters.process,
+  "综合题",
+  "一批 45 钢试样按规定温度淬火后出现表面硬度低且不同位置波动大。给出有先后顺序的排查方案。",
+  "先检查是否脱碳及表面磨削层，再核查炉温、保温、转移时间、冷却介质温度与搅拌，随后检查原材料成分、奥氏体化组织和截面硬度分布。",
+  "表面脱碳会使表面含碳量低；加热不足或转移过慢会产生非马氏体组织；介质局部气膜可能形成软点。应以金相和硬度梯度区分原因，不能仅通过再次淬火盲目补救。",
+  { ...publicSource.xsyu }
+);
+add(
+  chapters.process,
+  "综合题",
+  "过共析工具钢锻后出现网状碳化物。为什么常先在 Acm 以上正火，再进行球化退火，而淬火加热却多在 Ac1 以上 30～50 ℃？",
+  "正火需使网状碳化物充分溶入奥氏体并在较快冷却中抑制重新成网；随后球化退火获得均匀球状碳化物。最终不完全淬火则保留适量细小碳化物，以提高耐磨性并限制晶粒长大。",
+  "三步温度选择服务于不同组织目标，不能把“淬火温度低于 Acm”误解为预处理也无需消除网状碳化物。",
+  { ...publicSource.ysu, questionMath: "过共析工具钢锻后出现网状碳化物。为什么常先在 \\(A_{cm}\\) 以上正火，再进行球化退火，而淬火加热却多在 \\(A_{c1}\\) 以上 30～50 ℃？", analysisMath: "三步温度选择服务于不同组织目标，不能把“淬火温度低于 \\(A_{cm}\\)”误解为预处理也无需消除网状碳化物。" }
+);
+add(
+  chapters.process,
+  "综合题",
+  "说明水—油双液淬火的操作思路、主要优点和最关键的风险。",
+  "先在水中快速通过珠光体转变危险区，再在工件温度降到马氏体转变区附近前转入油中缓冷。",
+  "这种方法兼顾高温区冷却能力与低温区减小应力的需要。关键是转移时机：过早会淬不硬，过晚会使水冷阶段产生过大应力甚至开裂；复杂件还会因各处温度不同而难以准确控制。",
+  { ...publicSource.stu }
+);
+add(
+  chapters.process,
+  "综合题",
+  "比较单液淬火、双液淬火、马氏体分级淬火和贝氏体等温淬火的组织目标与适用考虑。",
+  "单液淬火操作简单；双液淬火用两种介质协调高低温区冷速；分级淬火先均温后形成马氏体，以减小变形；等温淬火在贝氏体区完成转变，获得贝氏体组织。",
+  "选择时需同时考虑钢的淬透性、零件尺寸形状、硬度要求、变形开裂风险和设备条件。等温淬火不是“先得到马氏体再等温”，分级淬火也不应在分级温度停留到扩散型转变大量发生。",
+  { ...publicSource.stu }
+);
+
+choice(
+  chapters.steel,
+  "要求高接触疲劳强度和耐磨性的 GCr15 轴承套圈，最终通常采用（ ）。",
+  ["淬火＋低温回火", "完全退火后直接使用", "高温回火至低硬度", "渗碳后不淬火"],
+  "A",
+  "高碳铬轴承钢经合适的预备组织控制、淬火和低温回火，可获得高硬度回火马氏体、细小碳化物及受控残余奥氏体。",
+  publicSource.ysu.source,
+  { sourceUrl: publicSource.ysu.sourceUrl }
+);
+choice(
+  chapters.steel,
+  "60Si2Mn 弹簧钢淬火后通常采用（ ）。",
+  ["中温回火", "低温退火", "渗碳", "高温完全软化退火作为最终处理"],
+  "A",
+  "弹簧重视弹性极限、疲劳强度和一定韧性，中温回火得到的回火屈氏体符合这一性能组合。",
+  publicSource.stu.source,
+  { sourceUrl: publicSource.stu.sourceUrl }
+);
+choice(
+  chapters.steel,
+  "承受较大冲击并要求齿面耐磨、心部韧的汽车齿轮，更适合选用（ ）。",
+  ["20CrMnTi 渗碳、淬火、低温回火", "T12 整体淬火", "Q235 完全退火", "灰铸铁固溶时效"],
+  "A",
+  "低碳合金渗碳钢能形成高碳硬化层，同时保留低碳韧性心部；合金元素还有助于保证心部淬透性。",
+  publicSource.stu.source,
+  { sourceUrl: publicSource.stu.sourceUrl }
+);
+judge(
+  chapters.steel,
+  "只要表面硬度相同，大截面 45 钢轴与 40Cr 钢轴调质后的心部性能也必然相同。",
+  "错",
+  "40Cr 的主要优势之一是淬透性较高，大截面时更容易获得均匀的淬火组织；相同表面硬度不能代表相同的心部组织和强韧性。",
+  publicSource.stu.source,
+  { sourceUrl: publicSource.stu.sourceUrl }
+);
+judge(
+  chapters.steel,
+  "中碳钢轴需要“韧性心部＋耐磨表面”时，可先调质，再对工作表面进行感应淬火和低温回火。",
+  "对",
+  "调质建立强韧心部，感应加热使表层快速奥氏体化并淬硬，低温回火降低表面淬火应力。",
+  publicSource.stu.source,
+  { sourceUrl: publicSource.stu.sourceUrl }
+);
+add(
+  chapters.steel,
+  "综合题",
+  "比较 45 钢中等载荷齿轮与 20CrMnTi 重载冲击齿轮的选材和热处理思路。",
+  "45 钢齿轮可用正火或调质改善基体，再按耐磨需求进行表面淬火；20CrMnTi 齿轮通常渗碳、淬火和低温回火。",
+  "前者依靠中碳钢表面相变硬化，工艺较简洁；后者通过渗碳建立高碳硬表层与低碳韧心部，更适合重载和冲击。最终选择还要结合模数、截面、寿命和制造成本。",
+  { ...publicSource.stu }
+);
+add(
+  chapters.steel,
+  "综合题",
+  "GCr15 轴承钢原始组织中出现严重网状碳化物。为什么不能直接球化退火后淬火使用？",
+  "严重网状碳化物会造成脆性、硬度不均和局部贫碳。应先用合适的正火或高温处理破网并控制冷却，再进行球化退火，最后淬火和低温回火。",
+  "球化退火有利于把碳化物球化，却不保证能消除已很严重的连续网状分布。预备热处理后还应检查碳化物级别和脱碳层。",
+  { ...publicSource.ysu }
+);
+add(
+  chapters.steel,
+  "综合题",
+  "某大截面传动轴原用 45 钢调质，表面性能合格但心部强度和冲击韧性不足。提出材料与工艺改进方向。",
+  "可在强度等级和成本允许的前提下改用 40Cr 等中碳低合金调质钢，重新确定奥氏体化、冷却介质和回火参数，并验证截面硬度与心部冲击性能。",
+  "问题核心是截面淬透性和组织均匀性，不应只提高淬火水的冷却强度；过强冷却可能先带来变形开裂。材料更换后必须按零件有效尺寸重新评定工艺。",
+  { ...publicSource.stu }
+);
+
+choice(
+  chapters.nonferrous,
+  "6063 铝合金属于可通过固溶与时效强化的（ ）。",
+  ["Al-Mg-Si 系合金", "纯铝", "铜锌黄铜", "高碳工具钢"],
+  "A",
+  "6063 的主要强化相与 Mg、Si 有关，固溶淬火后通过人工时效获得所需强度。",
+  publicSource.xmu.source,
+  { sourceUrl: publicSource.xmu.sourceUrl }
+);
+choice(
+  chapters.nonferrous,
+  "同一固溶态时效铝合金分别在 180 ℃和 250 ℃人工时效，一般更合理的趋势判断是（ ）。",
+  ["250 ℃扩散更快，较早达到峰值并更快过时效", "180 ℃必然瞬间过时效", "两条硬度—时间曲线完全重合", "温度越高峰值硬度必然无限增加"],
+  "A",
+  "升温会加快析出动力学，但高温下析出相也更快粗化，因此峰值出现更早且过时效更快；峰值高低需由具体合金和制度确定。",
+  publicSource.xmu.source,
+  { sourceUrl: publicSource.xmu.sourceUrl }
+);
+judge(
+  chapters.nonferrous,
+  "铝合金固溶温度越高越好，因为只会增加固溶量而不会引起组织缺陷。",
+  "错",
+  "温度过高可能使低熔点共晶或晶界区域发生局部熔化，产生过烧；固溶温度必须低于安全上限并兼顾成分和炉温均匀性。",
+  publicSource.xmu.source,
+  { sourceUrl: publicSource.xmu.sourceUrl }
+);
+judge(
+  chapters.nonferrous,
+  "铝合金过时效与过烧是同一现象，都可以通过重新短时时效完全恢复。",
+  "错",
+  "过时效主要是析出相粗化，部分情况下可重新固溶后再时效；过烧涉及晶界或低熔点组织局部熔化和氧化，通常属于不可逆严重缺陷。",
+  publicSource.xmu.source,
+  { sourceUrl: publicSource.xmu.sourceUrl }
+);
+add(
+  chapters.nonferrous,
+  "综合题",
+  "写出 6063 铝合金固溶淬火后人工时效时的概括性析出序列，并说明哪一阶段通常有利于峰值强化。",
+  "可概括为过饱和固溶体→溶质原子团簇/GP 区→细小共格或半共格亚稳相（常以 β″、β′ 表示）→较粗稳定 β 相。",
+  "峰值强化通常与高密度细小亚稳析出相有关；继续时效后颗粒粗化、间距增大并降低共格性，进入过时效。不同成分与工艺下具体序列和命名可能略有差别。",
+  { ...publicSource.xmu, answerMath: "可概括为过饱和固溶体→溶质原子团簇/GP 区→细小共格或半共格亚稳相（常以 \\(\\beta''\\)、\\(\\beta'\\) 表示）→较粗稳定 \\(\\beta\\) 相。" }
+);
+add(
+  chapters.nonferrous,
+  "综合题",
+  "某 6063 铝合金固溶后分别在 180 ℃与 250 ℃时效并定时测硬度。预测两条曲线的位置关系，并说明实验比较时应控制哪些变量。",
+  "250 ℃曲线通常更早上升、较早到峰并较快下降；180 ℃达到峰值较慢，过时效也较慢。两者峰值高度不能脱离实测数据武断排序。",
+  "应控制试样成分与前史、固溶温度和时间、淬火转移时间、试样尺寸、每次硬度测量位置与载荷，并保证从炉中取出到测量的时间一致。",
+  { ...publicSource.xmu }
+);
+add(
+  chapters.nonferrous,
+  "综合题",
+  "一批铝合金固溶处理后显微组织出现晶界局部熔化痕迹。判断缺陷，说明危害，并与普通过时效区分。",
+  "该现象属于过烧，常由固溶温度过高或炉温不均导致低熔点共晶局部熔化。它会显著损害晶界结合、疲劳和耐蚀性能，通常不可修复。",
+  "过时效表现为析出相粗化和强度下降，不等同于晶界熔化；部分过时效材料可重新固溶和时效，而过烧件通常应报废。静态拉伸未明显下降也不能排除过烧对疲劳和腐蚀的严重影响。",
+  { ...publicSource.xmu }
+);
+add(
+  chapters.nonferrous,
+  "综合题",
+  "6063 铝合金人工时效后硬度偏低。请按“固溶—淬火—时效—检测”四个环节列出排查要点。",
+  "固溶环节查温度、时间和炉温均匀性；淬火环节查转移延迟与介质温度；时效环节查欠时效、过时效及炉温偏差；检测环节查表面状态、测点和载荷一致性。",
+  "还应核查合金成分、挤压或冷加工前史。处理温度过低可能固溶不足，过高又有过烧风险；因此不能用简单升高温度的方法处理所有低硬度问题。",
+  { ...publicSource.xmu }
+);
+
+const combinedSubjectiveTypes = new Set(["简答题", "画图题", "分析题", "计算题", "综合题"]);
+for (const question of questions) {
+  if (combinedSubjectiveTypes.has(question.type) && question.type !== "综合题") {
+    question.originalType = question.type;
+    question.type = "综合题";
+  }
+}
 
 await mkdir(dirname(outputPath), { recursive: true });
 await writeFile(outputPath, `${JSON.stringify(questions, null, 2)}\n`, "utf8");

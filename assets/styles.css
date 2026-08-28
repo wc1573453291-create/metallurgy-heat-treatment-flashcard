@@ -50,13 +50,6 @@ button {
   padding: 18px 6px 14px;
 }
 
-.header-row {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 18px;
-}
-
 h1 {
   margin: 0 0 6px;
   font-size: 30px;
@@ -76,30 +69,6 @@ h2 {
   color: var(--muted);
   font-size: 15px;
   line-height: 1.7;
-}
-
-.badge {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  min-height: 34px;
-  padding: 7px 12px;
-  border: 1px solid #b9d7cd;
-  border-radius: 999px;
-  color: var(--green);
-  background: var(--green-soft);
-  font-size: 13px;
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-.badge::before {
-  width: 7px;
-  height: 7px;
-  margin-right: 7px;
-  border-radius: 50%;
-  background: currentColor;
-  content: "";
 }
 
 .screen {
@@ -198,6 +167,10 @@ h2 {
   gap: 8px;
   text-align: left;
   line-height: 1.45;
+  color: #fff;
+  background: var(--green);
+  border-color: var(--green);
+  box-shadow: 0 4px 0 rgba(47, 111, 94, 0.22);
 }
 
 .choice-card b,
@@ -213,9 +186,7 @@ h2 {
 }
 
 .choice-arrow {
-  flex: none;
-  color: var(--orange);
-  font-size: 22px;
+  display: none;
 }
 
 .type-grid .choice-card {
@@ -660,8 +631,9 @@ input {
   display: flex;
   justify-content: center;
   gap: 8px;
-  margin: 18px 0 4px;
-  padding: 16px;
+  width: 100%;
+  margin: 48px 0 0;
+  padding: 22px 16px;
   border: 1px solid var(--line);
   border-radius: 20px;
   color: var(--muted);
@@ -673,6 +645,12 @@ input {
 
 .footer-info b {
   color: var(--green);
+}
+
+#questionMeta a {
+  color: var(--green);
+  font-weight: 750;
+  text-underline-offset: 2px;
 }
 
 .dialog {
@@ -751,16 +729,8 @@ input {
     padding: 14px 4px 10px;
   }
 
-  .header-row {
-    display: block;
-  }
-
   h1 {
     font-size: 27px;
-  }
-
-  .badge {
-    margin-top: 10px;
   }
 
   .choice-grid,

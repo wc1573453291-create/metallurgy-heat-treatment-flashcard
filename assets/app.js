@@ -13,10 +13,6 @@
     "选择题",
     "填空题",
     "判断题",
-    "简答题",
-    "画图题",
-    "分析题",
-    "计算题",
     "综合题"
   ];
 
@@ -506,7 +502,11 @@
     $("answerPanel").classList.remove("show");
     const answerToggle = document.querySelector('[data-action="toggle-answer"]');
     answerToggle.setAttribute("aria-expanded", "false");
-    $("questionMeta").textContent = `题目编号：${question.id}${question.source ? ` · 来源：${question.source}` : ""}`;
+    const sourceLabel = question.source ? ` · 来源：${escapeHtml(question.source)}` : "";
+    const sourceMarkup = question.sourceUrl
+      ? ` · 来源：<a href="${escapeAttribute(question.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(question.source || "公开教学资源")}</a>`
+      : sourceLabel;
+    $("questionMeta").innerHTML = `题目编号：${escapeHtml(question.id)}${sourceMarkup}`;
   }
 
   function chooseOption(label) {

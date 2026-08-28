@@ -240,7 +240,7 @@
     const weakCount = getWeakIds().filter((id) => activeIds.has(id)).length;
     const excludedCount = getExcludedIds().length;
     $("metrics").innerHTML = [
-      { icon: "Σ", value: active.length, label: "可学习题目" },
+      { icon: "Σ", value: active.length, label: "总题量" },
       { icon: "△", value: weakCount, label: "薄弱题" },
       { icon: "—", value: excludedCount, label: "不学题" }
     ].map((metric) => `
@@ -502,11 +502,7 @@
     $("answerPanel").classList.remove("show");
     const answerToggle = document.querySelector('[data-action="toggle-answer"]');
     answerToggle.setAttribute("aria-expanded", "false");
-    const sourceLabel = question.source ? ` · 来源：${escapeHtml(question.source)}` : "";
-    const sourceMarkup = question.sourceUrl
-      ? ` · 来源：<a href="${escapeAttribute(question.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(question.source || "公开教学资源")}</a>`
-      : sourceLabel;
-    $("questionMeta").innerHTML = `题目编号：${escapeHtml(question.id)}${sourceMarkup}`;
+    $("questionMeta").textContent = `题目编号：${question.id}`;
   }
 
   function chooseOption(label) {
@@ -692,7 +688,6 @@
       question.analysis,
       question.analysisMath,
       question.tag,
-      question.source,
       JSON.stringify(question.options || [])
     ].filter(Boolean).join(" ").toLowerCase();
   }
@@ -758,6 +753,31 @@
     showToast("已恢复全部题目");
   }
 
+  async function copyWeChat() {
+    const wechatId = "matsci_";
+    let copied = false;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(wechatId);
+        copied = true;
+      }
+    } catch {
+      copied = false;
+    }
+    if (!copied) {
+      const input = document.createElement("textarea");
+      input.value = wechatId;
+      input.setAttribute("readonly", "");
+      input.style.position = "fixed";
+      input.style.opacity = "0";
+      document.body.appendChild(input);
+      input.select();
+      copied = document.execCommand("copy");
+      input.remove();
+    }
+    showToast(copied ? "微信号已复制" : `微信号：${wechatId}`);
+  }
+
   function handleAction(action) {
     const weakIds = new Set(getWeakIds());
     const chapter = state.currentChapter;
@@ -786,7 +806,8 @@
       "exclude-current": requestExcludeCurrent,
       "confirm-choice": confirmChoice,
       "list-back": backFromList,
-      "clear-excluded": clearExcluded
+      "clear-excluded": clearExcluded,
+      "copy-wechat": copyWeChat
     };
     if (actions[action]) actions[action]();
   }

@@ -65,6 +65,12 @@ for (const [index, question] of questions.entries()) {
       errors.push(`${location} 缺少有效的 ${field}`);
     }
   }
+  if (question.id !== String(index + 1)) {
+    errors.push(`${location} 的编号应为 ${index + 1}，实际为 ${question.id || "空"}`);
+  }
+  if (Object.hasOwn(question, "source") || Object.hasOwn(question, "sourceUrl")) {
+    errors.push(`${location}（${question.id || "无 ID"}）不应包含来源字段`);
+  }
   if (!question.question && !question.questionMath && !question.questionBlocks) {
     errors.push(`${location}（${question.id || "无 ID"}）缺少题目内容`);
   }

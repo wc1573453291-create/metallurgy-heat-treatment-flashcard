@@ -623,6 +623,13 @@ for (const question of questions) {
   }
 }
 
+questions.forEach((question, index) => {
+  question.id = String(index + 1);
+  delete question.originalType;
+  delete question.source;
+  delete question.sourceUrl;
+});
+
 await mkdir(dirname(outputPath), { recursive: true });
 await writeFile(outputPath, `${JSON.stringify(questions, null, 2)}\n`, "utf8");
 

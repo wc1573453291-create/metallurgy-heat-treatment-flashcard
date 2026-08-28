@@ -628,12 +628,9 @@ input {
 }
 
 .footer-info {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
   width: 100%;
-  margin: 48px 0 0;
-  padding: 22px 16px;
+  margin: 18px 0 4px;
+  padding: 16px;
   border: 1px solid var(--line);
   border-radius: 20px;
   color: var(--muted);
@@ -647,10 +644,22 @@ input {
   color: var(--green);
 }
 
-#questionMeta a {
+.copy-wechat {
+  padding: 0;
+  border: 0;
   color: var(--green);
-  font-weight: 750;
-  text-underline-offset: 2px;
+  background: transparent;
+  font: inherit;
+  font-weight: 900;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.creator {
+  margin-top: 5px;
+  color: var(--green);
+  font-size: 15px;
+  font-weight: 950;
 }
 
 .dialog {
@@ -766,7 +775,4 @@ input {
     width: 100%;
   }
 
-  .footer-info {
-    display: block;
-  }
 }

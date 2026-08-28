@@ -69,3 +69,7 @@ npm run check
 ## 数据隔离
 
 学习记录使用 `metallurgy-heat-treatment-flashcard:v1:*` 命名空间写入浏览器 `localStorage`，不会读取或覆盖材科基网站的记录。
+
+## 宣传封面
+
+适用于短视频和图文平台的 4:3、16:9、3:4 宣传封面位于 `assets/covers/`，具体尺寸与用途见 [封面说明](assets/covers/README.md)。

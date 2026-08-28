@@ -72,4 +72,4 @@ npm run check
 
 ## 宣传封面
 
-适用于短视频和图文平台的 4:3、16:9、3:4 宣传封面位于 `assets/covers/`，具体尺寸与用途见 [封面说明](assets/covers/README.md)。
+适用于短视频和图文平台的 4:3、16:9、3:4 宣传封面位于 `assets/covers/`。对外发布建议使用文件名带 `-v2` 的网页风格版；具体尺寸与用途见 [封面说明](assets/covers/README.md)。

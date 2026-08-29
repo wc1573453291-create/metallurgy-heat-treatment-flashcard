@@ -5,6 +5,7 @@
   "description": "金属学与热处理刷题卡片静态网站",
   "scripts": {
     "build:data": "node scripts/build-question-bank.mjs",
+    "build:site": "node scripts/build-site.mjs",
     "dev": "node scripts/serve.mjs",
     "check": "node scripts/validate-data.mjs"
   }

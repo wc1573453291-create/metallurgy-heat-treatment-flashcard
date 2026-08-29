@@ -4,6 +4,8 @@
 
 在线访问：[https://metallurgy-heat-treatment-flashcard.pages.dev/](https://metallurgy-heat-treatment-flashcard.pages.dev/)
 
+推送到 GitHub 的 `main` 分支后，`.github/workflows/cloudflare-pages.yml` 会检查题库、生成精简的 `dist/` 发布目录，并自动部署到现有 Cloudflare Pages 项目。
+
 ## 当前题库
 
 已整理 257 道可核对题目，全部带答案和解析。其中 181 题来自上传的《金属学与热处理习题（仅热处理部分）》，另有 76 题根据高校公开课程、实验资源与公开教材习题重新编写：

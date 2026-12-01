@@ -321,7 +321,7 @@ input {
   font-size: 16px;
 }
 
-.field {
+.field:not([hidden]) {
   display: block;
 }
 

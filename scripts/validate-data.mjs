@@ -1,6 +1,7 @@
 import { access, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import katex from "../vendor/katex/katex.min.js";
 
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const dataPath = resolve(root, "data/questions.json");
@@ -19,7 +20,20 @@ function asArray(value) {
   return [];
 }
 
-function collectImages(question) {
+function checkMath(text, location) {
+  if (typeof text !== "string") return;
+  const remaining = text.replace(/\\\[([\s\S]*?)\\\]|\\\(([\s\S]*?)\\\)/g, (_, display, inline) => {
+    try {
+      katex.renderToString(display ?? inline, { displayMode: display !== undefined, throwOnError: true, strict: "ignore" });
+    } catch (error) {
+      errors.push(location + " 的公式无法显示：" + error.message);
+    }
+    return "";
+  });
+  if (/\\[()[\]]/.test(remaining)) errors.push(location + " 的公式定界符不匹配");
+}
+
+function collectImages(question, parts) {
   const directFields = [
     "image",
     "images",
@@ -35,11 +49,12 @@ function collectImages(question) {
     if (!value) return [];
     return Array.isArray(value) ? value : [value];
   });
-  ["questionBlocks", "answerBlocks", "analysisBlocks"].forEach((field) => {
-    asArray(question[field]).forEach((block) => {
-      images.push(...asArray(block.images), ...asArray(block.formulaImages));
-    });
-  });
+  for (const part of parts) {
+    for (const field of ["images", "formulaImages"]) {
+      const value = part?.[field];
+      if (value) images.push(...(Array.isArray(value) ? value : [value]));
+    }
+  }
   return images.map((image) => typeof image === "string" ? image : image?.src).filter(Boolean);
 }
 
@@ -116,7 +131,14 @@ for (const [index, question] of questions.entries()) {
     errors.push(`${question.id} 的判断题答案必须是“对”或“错”`);
   }
 
-  for (const imagePath of collectImages(question)) {
+  const parts = ["questionBlocks", "answerBlocks", "analysisBlocks", "options"].flatMap((field) => asArray(question[field]));
+  for (const field of ["question", "answer", "analysis"]) {
+    checkMath(question[field + "Math"] || question[field], location + " " + field);
+  }
+  for (const part of parts) {
+    checkMath(typeof part === "string" ? part : part?.mathText || part?.text, location);
+  }
+  for (const imagePath of collectImages(question, parts)) {
     if (/^(?:https?:|data:)/i.test(imagePath)) continue;
     try {
       await access(resolve(root, imagePath));

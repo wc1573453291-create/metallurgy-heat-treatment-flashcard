@@ -24,10 +24,7 @@
     listReturn: "homeScreen",
     practiceReturn: "homeScreen",
     queue: [],
-    index: 0,
-    current: null,
-    selectedAnswers: [],
-    answerChecked: false
+    index: 0
   };
 
   const $ = (id) => document.getElementById(id);
@@ -92,10 +89,6 @@
       screen.classList.toggle("active", screen.id === screenId);
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
-  function isExcluded(question) {
-    return Boolean(question && getExcludedIds().includes(question.id));
   }
 
   function activeQuestions() {
@@ -327,26 +320,33 @@
 
   function openType(type, chapter = "全部章节", origin = "home") {
     state.currentType = type;
-    state.currentChapter = origin === "chapter" ? chapter : "全部章节";
+    state.currentChapter = chapter;
     state.typeOrigin = origin;
     $("typeTitle").textContent = origin === "chapter" ? `${chapter} · ${type}` : type;
     $("typeChapterField").hidden = origin === "chapter";
-    const chapters = chaptersFor(type);
+    const chapters = chaptersFor(type, state.questions);
     $("typeChapterSelect").innerHTML = selectOptions(["全部章节", ...chapters], state.currentChapter);
     showScreen("typeScreen");
   }
 
-  function selectedTypeChapter() {
-    return state.typeOrigin === "chapter" ? state.currentChapter : $("typeChapterSelect").value;
+  function currentEntry() {
+    return state.queue[state.index];
   }
 
-  function startQueue(items, returnScreen) {
-    const queue = items.filter((question) => question && !isExcluded(question));
-    if (!queue.length) {
+  function startQueue(items, returnScreen, { random = false } = {}) {
+    const excluded = new Set(getExcludedIds());
+    const available = items.filter((question) => question && !excluded.has(question.id));
+    if (!available.length) {
       showToast("当前没有可练习的题目");
       return;
     }
-    state.queue = queue;
+    const ordered = random ? shuffle(available) : available;
+    state.queue = ordered.map((question) => ({
+      question: random ? shuffleChoiceOptions(question) : question,
+      selectedAnswers: [],
+      answerChecked: false,
+      answerExpanded: false
+    }));
     state.index = 0;
     state.practiceReturn = returnScreen;
     renderCurrentQuestion();
@@ -383,14 +383,30 @@
     });
   }
 
-  function feedbackMarkup(isCorrect, correctAnswer) {
-    if (!state.answerChecked) return "";
+  function shuffleChoiceOptions(question) {
+    // 只有纯选项字母答案可以随选项一起重排。图文答案可能直接引用原标签。
+    if (question.type !== "选择题" || !/^[A-Z](?:[、,，\s]*[A-Z])*$/i.test(question.answer)
+      || hasContent(question.answerMath, question.answerBlocks, question.answerImage, question.answerImages, question.answerFormulaImages)) {
+      return question;
+    }
+    const originalKey = new Set(correctOptionLabels(question));
+    const correctOptions = [];
+    const options = shuffle(normalizedOptions(question)).map((option, index) => {
+      const label = String.fromCharCode(65 + index);
+      if (originalKey.has(option.label)) correctOptions.push(label);
+      return { ...option, label };
+    });
+    return { ...question, options, correctOptions, answer: correctOptions.join("、") };
+  }
+
+  function feedbackMarkup(checked, isCorrect, correctAnswer) {
+    if (!checked) return "";
     return `<div class="answer-feedback ${isCorrect ? "correct" : "wrong"}" role="status">${
       isCorrect ? "回答正确" : `回答错误，正确答案：${escapeHtml(correctAnswer)}`
     }</div>`;
   }
 
-  function renderAnswerControls(question) {
+  function renderAnswerControls({ question, selectedAnswers, answerChecked }) {
     if (question.type === "判断题") {
       const correct = normalizedJudgment(question.answer);
       const choices = [
@@ -398,18 +414,18 @@
         { value: "错", label: "× 错误" }
       ];
       const buttons = choices.map((choice) => {
-        const selected = state.selectedAnswers.includes(choice.value);
+        const selected = selectedAnswers.includes(choice.value);
         const classes = [
           "option",
           "judgment-option",
           selected ? "selected" : "",
-          state.answerChecked && choice.value === correct ? "correct" : "",
-          state.answerChecked && selected && choice.value !== correct ? "wrong" : ""
+          answerChecked && choice.value === correct ? "correct" : "",
+          answerChecked && selected && choice.value !== correct ? "wrong" : ""
         ].filter(Boolean).join(" ");
-        return `<button class="${classes}" type="button" data-judgment="${choice.value}"${state.answerChecked ? " disabled" : ""}>${choice.label}</button>`;
+        return `<button class="${classes}" type="button" data-judgment="${choice.value}"${answerChecked ? " disabled" : ""}>${choice.label}</button>`;
       }).join("");
-      const selectedCorrectly = state.selectedAnswers[0] === correct;
-      $("optionsBox").innerHTML = `<div class="judgment-grid">${buttons}</div>${feedbackMarkup(selectedCorrectly, correct === "对" ? "√ 正确" : "× 错误")}`;
+      const selectedCorrectly = selectedAnswers[0] === correct;
+      $("optionsBox").innerHTML = `<div class="judgment-grid">${buttons}</div>${feedbackMarkup(answerChecked, selectedCorrectly, correct === "对" ? "√ 正确" : "× 错误")}`;
       return;
     }
 
@@ -422,30 +438,30 @@
     const correctLabels = correctOptionLabels(question);
     const multiple = isMultipleChoice(question);
     const buttons = options.map((option) => {
-      const selected = state.selectedAnswers.includes(option.label);
+      const selected = selectedAnswers.includes(option.label);
       const isCorrect = correctLabels.includes(option.label);
       const classes = [
         "option",
         selected ? "selected" : "",
-        state.answerChecked && isCorrect ? "correct" : "",
-        state.answerChecked && selected && !isCorrect ? "wrong" : ""
+        answerChecked && isCorrect ? "correct" : "",
+        answerChecked && selected && !isCorrect ? "wrong" : ""
       ].filter(Boolean).join(" ");
       const optionBody = renderMathText(option.mathText, option.text || "")
         + renderImages(option.images, "question-image", "选项配图")
         + renderImages(option.formulaImages, "formula-image", "选项公式");
       return `
-        <button class="${classes}" type="button" data-option="${escapeAttribute(option.label)}"${state.answerChecked ? " disabled" : ""}>
+        <button class="${classes}" type="button" data-option="${escapeAttribute(option.label)}"${answerChecked ? " disabled" : ""}>
           <span class="option-label">${escapeHtml(option.label)}</span>
           <span>${optionBody}</span>
         </button>`;
     }).join("");
 
-    const confirm = multiple && !state.answerChecked
-      ? `<button class="button primary confirm-choice" type="button" data-action="confirm-choice"${state.selectedAnswers.length ? "" : " disabled"}>确定答案</button>`
+    const confirm = multiple && !answerChecked
+      ? `<button class="button primary confirm-choice" type="button" data-action="confirm-choice"${selectedAnswers.length ? "" : " disabled"}>确定答案</button>`
       : "";
-    const selected = [...state.selectedAnswers].sort().join("");
+    const selected = [...selectedAnswers].sort().join("");
     const expected = [...correctLabels].sort().join("");
-    $("optionsBox").innerHTML = `<div class="option-list">${buttons}</div>${confirm}${feedbackMarkup(selected === expected, correctLabels.join("、"))}`;
+    $("optionsBox").innerHTML = `<div class="option-list">${buttons}</div>${confirm}${feedbackMarkup(answerChecked, selected === expected, correctLabels.join("、"))}`;
   }
 
   function hasContent(...values) {
@@ -457,10 +473,8 @@
   }
 
   function renderCurrentQuestion() {
-    const question = state.queue[state.index];
-    state.current = question;
-    state.selectedAnswers = [];
-    state.answerChecked = false;
+    const entry = currentEntry();
+    const question = entry.question;
 
     const progress = state.queue.length ? ((state.index + 1) / state.queue.length) * 100 : 0;
     $("progressText").textContent = `${state.index + 1} / ${state.queue.length}`;
@@ -477,7 +491,7 @@
       formulaAlt: "题目公式"
     });
 
-    renderAnswerControls(question);
+    renderAnswerControls(entry);
     const answer = renderContentBlocks({
       blocks: question.answerBlocks,
       mathText: question.answerMath,
@@ -499,43 +513,49 @@
       })}</section>`
       : "";
     $("answerPanel").innerHTML = `<section class="answer-section"><h3>答案</h3>${answer}</section>${analysis}`;
-    $("answerPanel").classList.remove("show");
-    const answerToggle = document.querySelector('[data-action="toggle-answer"]');
-    answerToggle.setAttribute("aria-expanded", "false");
+    showAnswerPanel(entry.answerExpanded);
     $("questionMeta").textContent = `题目编号：${question.id}`;
   }
 
   function chooseOption(label) {
-    if (!state.current || state.answerChecked) return;
-    if (isMultipleChoice(state.current)) {
-      state.selectedAnswers = state.selectedAnswers.includes(label)
-        ? state.selectedAnswers.filter((item) => item !== label)
-        : [...state.selectedAnswers, label];
+    const entry = currentEntry();
+    if (!entry || entry.answerChecked) return;
+    if (isMultipleChoice(entry.question)) {
+      entry.selectedAnswers = entry.selectedAnswers.includes(label)
+        ? entry.selectedAnswers.filter((item) => item !== label)
+        : [...entry.selectedAnswers, label];
     } else {
-      state.selectedAnswers = [label];
-      state.answerChecked = true;
+      entry.selectedAnswers = [label];
+      entry.answerChecked = true;
     }
-    renderAnswerControls(state.current);
+    renderAnswerControls(entry);
   }
 
   function chooseJudgment(value) {
-    if (!state.current || state.answerChecked) return;
-    state.selectedAnswers = [value];
-    state.answerChecked = true;
-    renderAnswerControls(state.current);
+    const entry = currentEntry();
+    if (!entry || entry.answerChecked) return;
+    entry.selectedAnswers = [value];
+    entry.answerChecked = true;
+    renderAnswerControls(entry);
   }
 
   function confirmChoice() {
-    if (!state.current || state.answerChecked || !state.selectedAnswers.length) return;
-    state.answerChecked = true;
-    renderAnswerControls(state.current);
+    const entry = currentEntry();
+    if (!entry || entry.answerChecked || !entry.selectedAnswers.length) return;
+    entry.answerChecked = true;
+    renderAnswerControls(entry);
+  }
+
+  function showAnswerPanel(open) {
+    $("answerPanel").classList.toggle("show", open);
+    document.querySelector('[data-action="toggle-answer"]').setAttribute("aria-expanded", String(open));
   }
 
   function toggleAnswer() {
-    const panel = $("answerPanel");
-    const toggle = document.querySelector('[data-action="toggle-answer"]');
-    const open = panel.classList.toggle("show");
-    toggle.setAttribute("aria-expanded", String(open));
+    const entry = currentEntry();
+    if (!entry) return;
+    entry.answerExpanded = !entry.answerExpanded;
+    showAnswerPanel(entry.answerExpanded);
   }
 
   function moveQuestion(direction) {
@@ -553,10 +573,11 @@
   }
 
   function markCurrent(mark) {
-    if (!state.current) return;
+    const entry = currentEntry();
+    if (!entry) return;
     const weak = new Set(getWeakIds());
-    if (mark === "known") weak.delete(state.current.id);
-    if (mark === "weak") weak.add(state.current.id);
+    if (mark === "known") weak.delete(entry.question.id);
+    if (mark === "weak") weak.add(entry.question.id);
     setWeakIds([...weak]);
 
     const stats = getStats();
@@ -583,17 +604,24 @@
       openType(state.currentType, state.currentChapter, state.typeOrigin);
       return;
     }
-    if (state.practiceReturn === "listScreen" || state.practiceReturn === "searchScreen") {
-      showScreen(state.practiceReturn);
+    if (state.practiceReturn === "listScreen") {
+      renderList();
+      showScreen("listScreen");
+      return;
+    }
+    if (state.practiceReturn === "searchScreen") {
+      renderSearch();
+      showScreen("searchScreen");
       return;
     }
     goHome();
   }
 
   function requestExcludeCurrent() {
-    if (!state.current) return;
+    if (!currentEntry()) return;
     const dialog = $("excludeDialog");
     if (typeof dialog.showModal === "function") {
+      dialog.returnValue = "";
       dialog.showModal();
     } else if (window.confirm("确定将这道题移入不学题库吗？")) {
       excludeCurrentQuestion();
@@ -601,11 +629,12 @@
   }
 
   function excludeCurrentQuestion() {
-    if (!state.current) return;
+    const entry = currentEntry();
+    if (!entry) return;
     const excluded = new Set(getExcludedIds());
-    excluded.add(state.current.id);
+    excluded.add(entry.question.id);
     setExcludedIds([...excluded]);
-    state.queue = state.queue.filter((question) => question.id !== state.current.id);
+    state.queue.splice(state.index, 1);
     if (state.index >= state.queue.length) state.index = state.queue.length - 1;
     renderHome();
 
@@ -618,30 +647,27 @@
     }
   }
 
-  function questionExcerpt(question) {
-    return String(question.question || question.questionMath || "未命名题目")
-      .replace(/\\\[|\\\]|\\\(|\\\)/g, "")
-      .replace(/\s+/g, " ")
-      .trim();
+  function questionExcerptMarkup(question) {
+    return renderMathText(question.questionMath, question.question || "未命名题目");
   }
 
   function listItemMarkup(question, returnScreen) {
     return `
       <button class="list-item" type="button" data-open-question="${escapeAttribute(question.id)}" data-return-screen="${returnScreen}">
-        <span><b>${escapeHtml(questionExcerpt(question))}</b><small>${escapeHtml(question.type)} · ${escapeHtml(question.chapter)}</small></span>
+        <span><b>${questionExcerptMarkup(question)}</b><small>${escapeHtml(question.type)} · ${escapeHtml(question.chapter)}</small></span>
         <span class="choice-arrow" aria-hidden="true">›</span>
       </button>`;
   }
 
   function populateListFilters(type, chapter) {
-    const types = availableTypes();
+    const types = availableTypes(state.questions);
     $("listTypeSelect").innerHTML = selectOptions(["全部", ...types], type);
     updateListChapterOptions(chapter);
   }
 
   function updateListChapterOptions(preferred = "全部章节") {
     const type = $("listTypeSelect").value;
-    const chapters = chaptersFor(type === "全部" ? "" : type);
+    const chapters = chaptersFor(type === "全部" ? "" : type, state.questions);
     const selected = ["全部章节", ...chapters].includes(preferred) ? preferred : "全部章节";
     $("listChapterSelect").innerHTML = selectOptions(["全部章节", ...chapters], selected);
   }
@@ -688,7 +714,7 @@
       question.analysis,
       question.analysisMath,
       question.tag,
-      JSON.stringify(question.options || [])
+      ...normalizedOptions(question).flatMap((option) => [option.text, option.mathText])
     ].filter(Boolean).join(" ").toLowerCase();
   }
 
@@ -706,9 +732,8 @@
       return;
     }
     const matches = activeQuestions().filter((question) => searchableText(question).includes(keyword));
-    const visibleMatches = matches.slice(0, 120);
-    $("searchBox").innerHTML = visibleMatches.length
-      ? `<p class="list-summary">找到 ${matches.length} 题${matches.length > 120 ? "，当前显示前 120 题" : ""}</p><div class="question-list">${visibleMatches.map((question) => listItemMarkup(question, "searchScreen")).join("")}</div>`
+    $("searchBox").innerHTML = matches.length
+      ? `<p class="list-summary">找到 ${matches.length} 题</p><div class="question-list">${matches.map((question) => listItemMarkup(question, "searchScreen")).join("")}</div>`
       : '<div class="inline-empty">没有找到匹配题目，换个关键词试试</div>';
   }
 
@@ -723,7 +748,7 @@
     $("excludedBox").innerHTML = questions.length
       ? `<p class="list-summary">共 ${questions.length} 题</p><div class="question-list">${questions.map((question) => `
         <div class="list-item excluded-item">
-          <span><b>${escapeHtml(questionExcerpt(question))}</b><small>${escapeHtml(question.type)} · ${escapeHtml(question.chapter)}</small></span>
+          <span><b>${questionExcerptMarkup(question)}</b><small>${escapeHtml(question.type)} · ${escapeHtml(question.chapter)}</small></span>
           <button class="restore-button" type="button" data-restore-question="${escapeAttribute(question.id)}">恢复</button>
         </div>`).join("")}</div>`
       : '<div class="inline-empty">不学题库目前是空的</div>';
@@ -781,22 +806,21 @@
   function handleAction(action) {
     const weakIds = new Set(getWeakIds());
     const chapter = state.currentChapter;
-    const typeChapter = selectedTypeChapter();
     const actions = {
       home: goHome,
-      "random-all": () => startQueue(shuffle(activeQuestions()), "homeScreen"),
+      "random-all": () => startQueue(activeQuestions(), "homeScreen", { random: true }),
       weak: () => startQueue(activeQuestions().filter((question) => weakIds.has(question.id)), "homeScreen"),
       "all-list": () => openList({ title: "全部题目" }),
       search: openSearch,
       excluded: openExcluded,
       "type-back": () => state.typeOrigin === "chapter" ? openChapter(chapter) : goHome(),
-      "chapter-random": () => startQueue(shuffle(filteredQuestions("", chapter)), "chapterScreen"),
+      "chapter-random": () => startQueue(filteredQuestions("", chapter), "chapterScreen", { random: true }),
       "chapter-weak": () => startQueue(filteredQuestions("", chapter).filter((question) => weakIds.has(question.id)), "chapterScreen"),
       "chapter-list": () => openList({ title: `${chapter} · 全部题目`, chapter, returnScreen: "chapterScreen" }),
-      "type-sequence": () => startQueue(filteredQuestions(state.currentType, typeChapter), "typeScreen"),
-      "type-random": () => startQueue(shuffle(filteredQuestions(state.currentType, typeChapter)), "typeScreen"),
-      "type-weak": () => startQueue(filteredQuestions(state.currentType, typeChapter).filter((question) => weakIds.has(question.id)), "typeScreen"),
-      "type-list": () => openList({ title: `${state.currentType} · 全部题目`, type: state.currentType, chapter: typeChapter, returnScreen: "typeScreen" }),
+      "type-sequence": () => startQueue(filteredQuestions(state.currentType, chapter), "typeScreen"),
+      "type-random": () => startQueue(filteredQuestions(state.currentType, chapter), "typeScreen", { random: true }),
+      "type-weak": () => startQueue(filteredQuestions(state.currentType, chapter).filter((question) => weakIds.has(question.id)), "typeScreen"),
+      "type-list": () => openList({ title: `${state.currentType} · 全部题目`, type: state.currentType, chapter, returnScreen: "typeScreen" }),
       "practice-back": returnFromPractice,
       "toggle-answer": toggleAnswer,
       previous: () => moveQuestion(-1),
@@ -835,7 +859,7 @@
       const typeButton = event.target.closest("[data-open-type]");
       if (typeButton) {
         const origin = typeButton.dataset.origin || "home";
-        openType(typeButton.dataset.openType, state.currentChapter, origin);
+        openType(typeButton.dataset.openType, origin === "chapter" ? state.currentChapter : "全部章节", origin);
         return;
       }
 
